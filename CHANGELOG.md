@@ -2,6 +2,16 @@
 
 All notable changes to Mru Field. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.4.0 (2026-11-29)
+
+### Changed
+
+- The decision rule: the `quorum` crate from mruspace/flight v0.9.0, the tag that flew in OPS-SAT run 4 on November 20, 2026. Its decision code is unchanged from v0.4.0; v0.9.0 adds only the `sensor` module, which Field does not use. `field version` prints `quorum 0.9.0`.
+
+### Unchanged
+
+- Every behavior, the configuration and the checkpoint identity. A 0.3.0 checkpoint resumes under 0.4.0.
+
 ## 0.3.0 (2026-11-16)
 
 ### Added

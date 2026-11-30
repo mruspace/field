@@ -19,7 +19,7 @@ mod summary;
 mod supervisor;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const QUORUM_VERSION: &str = "0.4.0";
+const QUORUM_VERSION: &str = "0.9.0";
 
 fn usage() -> ! {
     eprintln!(

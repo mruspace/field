@@ -1,6 +1,6 @@
 # Mru Field supervisor: specification
 
-Status: **built, version 0.3.0.** Version 0.4 of this document, November 16, 2026. Version 0.3.0 adds flood limits (section 11); version 0.2.0 added staged updates (section 10). The supervisor in this repository implements it. It has run on the bench on general-purpose processors (Linux x86_64 and ARM64, macOS, and static ARM builds under emulation in CI). It has not run on a board in a system yet. The prototype it grew from is the `quorum` demo in [mruspace/flight](https://github.com/mruspace/flight) (`demo/src/main.rs`), which ran on ESA's OPS-SAT PRETTY satellite on October 18 and 22, 2026, with a fixed task. This specification turned that prototype into a product an operator can run with their own task. Where version 0.1.0 differs from version 0.1 of this document, the text says so.
+Status: **built, version 0.4.0.** Version 0.5 of this document, November 29, 2026. Version 0.4.0 takes the `quorum` crate at flight v0.9.0; version 0.3.0 added flood limits (section 11); version 0.2.0 added staged updates (section 10). The supervisor in this repository implements it, on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS. Its decision code is the code that flew four times on ESA's OPS-SAT PRETTY satellite, on October 18, 22 and 28 and November 20, 2026. The program it grew from is the `quorum` demo in [mruspace/flight](https://github.com/mruspace/flight) (`demo/src/main.rs`), which flew in runs 1 and 2 with a fixed task. This specification turned that prototype into a product an operator can run with their own task. Where version 0.1.0 differs from version 0.1 of this document, the text says so.
 
 Words: a **processor** is one computing unit that runs replicas. A **system** is the deployed equipment (a buoy, a station, a turbine controller). **Hard-to-reach** means a repair visit is slow, costly or impossible; the system may be visited once a year or never. **Hardware** failing means any part of the system failing.
 
@@ -119,7 +119,7 @@ A checkpoint from a different configuration is refused with exit 2, not overwrit
 
 A run that halts keeps its checkpoint with the halt in it. By default the supervisor then idles: no cycles, the heartbeat says `halted`, and a configured restart of a retired replica is the way out. A restart of the process logs `resumed` as halted and idles again. `on_halt = "exit"` ends the process with the summary instead, for a service manager that should see the halt.
 
-The demo's checkpoint was tested with a kill in CI and in orbit, in OPS-SAT run 2 on October 22, 2026 (killed at tick 900, resumed once with the retired replica still retired, 0 wrong). The F´ manager's state file passed the same test in orbit in run 3 on October 28, 2026 (killed at 35 s, restored at cycle 303 with the retired replica still retired, 0 wrong). The board bench with resets and power cuts has not been run yet. The product's checkpoint is tested with ten kills at random cycles in `scripts/power-cut.sh` (acceptance 4).
+The demo's checkpoint was tested with a kill in CI and in orbit, in OPS-SAT run 2 on October 22, 2026 (killed at tick 900, resumed once with the retired replica still retired, 0 wrong). The F´ manager's state file passed the same test in orbit in run 3 on October 28, 2026 (killed at 35 s, restored at cycle 303 with the retired replica still retired, 0 wrong). Run 4 on November 20, 2026 added automatic resets in orbit. The board bench with resets and real power cuts is next. The product's checkpoint is tested with ten kills at random cycles in `scripts/power-cut.sh` (acceptance 4).
 
 ## 8. What comes out
 
@@ -264,7 +264,7 @@ Before any deployment, on the bench:
 ## Sources
 
 - The prototype: [mruspace/flight, `demo/src/main.rs`](https://github.com/mruspace/flight/blob/main/demo/src/main.rs), and its [operations note](https://github.com/mruspace/flight/blob/main/docs/opssat.md) with the measured runs in orbit.
-- The decision rule and its proofs: [the `quorum` crate](https://github.com/mruspace/flight/tree/main/quorum), tag v0.4.0.
+- The decision rule and its proofs: [the `quorum` crate](https://github.com/mruspace/flight/tree/main/quorum), tag v0.9.0.
 - Known-answer coverage: the flight repository README, "The honest cost", and `bench/results/2026-10-11-darwin-arm64-kat.json`.
 - The code: `src/` in this repository; the cycle is `src/supervisor.rs`.
 - The EMSO proposal and the W1M3A node sheet (private, finance repository).

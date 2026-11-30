@@ -339,7 +339,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
 fn validate(c: &Config) -> Result<(), String> {
     let fixed = |what: &str, got: u64, want: u64| {
         if got != want {
-            Err(format!("{what} = {got}: fixed at {want} by quorum 0.4.0; configurable in a later release"))
+            Err(format!("{what} = {got}: fixed at {want} by quorum 0.9.0; configurable in a later release"))
         } else {
             Ok(())
         }
