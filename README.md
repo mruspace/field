@@ -11,7 +11,7 @@
 
 Software for hard-to-reach systems on Earth: ocean observatories, buoys and moorings, offshore and remote sites, polar and seismic stations, anything that runs for months between visits. The supervisor runs an operator's task as three replicas on the system's own processor, feeds every replica the same input, delivers only outputs it has checked, retires replicas that fail, keeps going on the ones left, and resumes after a reset or a power cut. Part of [Mru](https://mru.space).
 
-**Status: version 0.4.0.** The decision rule is the `quorum` crate from [mruspace/flight](https://github.com/mruspace/flight) v0.9.0, unchanged. Its decision code is the code that flew four times on ESA's OPS-SAT PRETTY satellite, on October 18, 22 and 28 and November 20, 2026, the same in all four runs. The supervisor implements the [specification](docs/spec.md), with [staged updates](#staged-updates) and [flood limits](#flood-limits). It runs on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS. The first deployment, an EMSO ERIC ocean test, is proposed for 2027.
+**Status: version 0.4.0.** The decision rule is the `quorum` crate from [mruspace/flight](https://github.com/mruspace/flight) v0.9.0, unchanged. Its decision code is the code that flew four times on ESA's OPS-SAT PRETTY satellite, on October 18, 22 and 28 and November 20, 2026, the same in all four runs. The supervisor implements the [specification](docs/spec.md), with [staged updates](#staged-updates) and [flood limits](#flood-limits). It runs on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS.
 
 ## What it does that a service manager does not
 
@@ -158,7 +158,7 @@ That run is in the same results directory. The checkpoint was every 20 cycles an
 | Clean stop | SIGTERM: finish the cycle, checkpoint, summary, exit 0, within 200 ms of any wait | all |
 | Replicas, strikes, window | 3, 3, 200: constants of quorum 0.9.0; the configuration refuses other values | version 0.4.0 |
 
-Design limits: three replicas on one processor catch faults in the replicas; a failure of the processor needs a second processor over a link, which is planned ([section 12](docs/spec.md#12-the-second-processor-later)). A staged update catches a bad build only while the old build is still running in a slot, and only by its outputs: a build that floods a network with every output right passes it, and the network lock is what stops that build. Field does not run a network and cannot stop a flood on one. On the last replica, a fault that hits both computations alike gets through; only the periodic known-answer test catches a stuck output, after up to `kat_every` cycles. In compare mode, two replicas that disagree and both pass the test lose that cycle, and two that both fail halt the run.
+Design limits: three replicas on one processor catch faults in the replicas. A staged update catches a bad build only while the old build is still running in a slot, and only by its outputs: a build that floods a network with every output right passes it, and the network lock is what stops that build. Field does not run a network and cannot stop a flood on one. On the last replica, a fault that hits both computations alike gets through; only the periodic known-answer test catches a stuck output, after up to `kat_every` cycles. In compare mode, two replicas that disagree and both pass the test lose that cycle, and two that both fail halt the run.
 
 ## Layout
 
@@ -191,7 +191,7 @@ The scenario checks run in CI on Linux x86_64, Linux ARM64 and macOS, and on sta
 
 ## Acceptance
 
-Of the seven bench steps in [the specification](docs/spec.md#14-acceptance), six are done in this repository: the scenario checks, the determinism test, the fault schedule, ten power cuts (with SIGKILL as the cut), staged updates, and flood limits. The seven-day run on a bench twin is not done; `scripts/soak.sh` starts it.
+Of the seven bench steps in [the specification](docs/spec.md#12-acceptance), six are done in this repository: the scenario checks, the determinism test, the fault schedule, ten power cuts (with SIGKILL as the cut), staged updates, and flood limits. The seventh is a seven-day run on a bench twin, with `scripts/soak.sh`.
 
 ## Related
 

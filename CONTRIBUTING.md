@@ -32,7 +32,7 @@ adds no decision logic.
 - Every number in the README comes from a real run. If a change moves a
   number, run the command again and paste what it printed. Do not edit
   numbers by hand.
-- State what exists. State plans as "planned". Every number has a source
+- State what exists. Every number has a source
   and a scope.
 - Straight apostrophes, no em dashes, US spelling. Short sentences, limits
   next to claims.
