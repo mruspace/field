@@ -8,14 +8,14 @@ Words: a **processor** is one computing unit that runs replicas. A **system** is
 
 A supervisor for one task on a hard-to-reach system: one that runs for months between visits, where a visit is slow, costly or impossible. The operator writes the task as a function from an input record to an output record. The supervisor runs that task as three replicas, feeds every replica the same input, compares their outputs on every cycle, and delivers only outputs it has checked. When a replica is wrong, hung or dead, the supervisor retires it and goes on with the ones left: vote on three, compare on two, self-check on one. It survives a reset or a power cut by resuming from a checkpoint. It writes a log that says which replica failed, on which cycle, how it was caught, and what the supervisor did.
 
-It runs under the system's service manager (systemd or similar) as one process on one Linux board. A later version runs replicas on a second processor over a link (section 12). A new build of the task comes in by staged update (section 10). A node does not flood a network, and keeps working when its own source or sink is flooded or jammed (section 11).
+It runs under the system's service manager (systemd or similar) as one process on one Linux board. A new build of the task comes in by staged update (section 10). A node does not flood a network, and keeps working when its own source or sink is flooded or jammed (section 11).
 
 ### What it is not
 
 - **Not a service manager.** systemd restarts a process that dies. The supervisor catches a process that is alive and wrong, alive and hung, or restarted from zero after a reset. The supervisor itself is started by systemd.
 - **Not a scheduler.** cron starts things on time. The supervisor runs one task in cycles and does not decide when other things run.
 - **Not a watchdog.** A hardware watchdog reboots a stuck board. The supervisor runs above the watchdog and resumes after it fires.
-- **Not hardware redundancy, in version 1.** Three replicas on one processor catch software faults and memory faults in the replicas. They do not survive the processor itself failing. That needs a second processor (section 12). Every document says so.
+- **Not hardware redundancy.** Three replicas on one processor catch software faults and memory faults in the replicas.
 
 ## 2. The one design decision: inputs are read once
 
@@ -28,7 +28,7 @@ Voting needs replicas that give the same output for the same input. A task that 
 
 The operator's task therefore becomes: **given this input record (and, optionally, this state record), produce this output record (and the next state record).** State lives in the supervisor, not in the replica, so a resumed or replaced replica starts from the same state as the others.
 
-A task that cannot be written this way cannot be supervised this way. The specification says so, and the pilot is chosen so that it can.
+A task that cannot be written this way cannot be supervised this way. The specification says so.
 
 ## 3. The task interface
 
@@ -119,7 +119,7 @@ A checkpoint from a different configuration is refused with exit 2, not overwrit
 
 A run that halts keeps its checkpoint with the halt in it. By default the supervisor then idles: no cycles, the heartbeat says `halted`, and a configured restart of a retired replica is the way out. A restart of the process logs `resumed` as halted and idles again. `on_halt = "exit"` ends the process with the summary instead, for a service manager that should see the halt.
 
-The demo's checkpoint was tested with a kill in CI and in orbit, in OPS-SAT run 2 on October 22, 2026 (killed at tick 900, resumed once with the retired replica still retired, 0 wrong). The F´ manager's state file passed the same test in orbit in run 3 on October 28, 2026 (killed at 35 s, restored at cycle 303 with the retired replica still retired, 0 wrong). Run 4 on November 20, 2026 added automatic resets in orbit. The board bench with resets and real power cuts is next. The product's checkpoint is tested with ten kills at random cycles in `scripts/power-cut.sh` (acceptance 4).
+The demo's checkpoint was tested with a kill in CI and in orbit, in OPS-SAT run 2 on October 22, 2026 (killed at tick 900, resumed once with the retired replica still retired, 0 wrong). The F´ manager's state file passed the same test in orbit in run 3 on October 28, 2026 (killed at 35 s, restored at cycle 303 with the retired replica still retired, 0 wrong). Run 4 on November 20, 2026 added automatic resets in orbit. The product's checkpoint is tested with ten kills at random cycles in `scripts/power-cut.sh` (acceptance 4).
 
 ## 8. What comes out
 
@@ -183,7 +183,7 @@ The candidate is not part of the checkpoint identity: a staged update must not c
 
 A new build of the task is the one change that reaches every replica: the replicas run the same program, so a bug in the new build is in all three at once. Three replicas that all took the same bad update agree on its wrong answer, or all stop together. Staged updates bring a new build in one slot at a time and keep the old build as the check until the last slot switches.
 
-The operator sets `candidate` to the new build. It must give the same outputs as the old build: a patch, a new compiler, new libraries, a new platform. An update meant to change outputs is out of scope in version 0.2.0 (section 15).
+The operator sets `candidate` to the new build. It must give the same outputs as the old build: a patch, a new compiler, new libraries, a new platform. An update meant to change outputs is out of scope.
 
 1. **First trial.** When all three replicas are alive, slot 2 stops the old build and starts the candidate, which must pass the known-answer test twice. Slot 2 then votes on every cycle with two slots on the old build.
 2. **Second trial.** After `candidate_cycles` clean cycles, slot 1 takes the candidate the same way. Two slots now run the new build and one runs the old. While the update runs, an output is delivered only if a slot on the old build gave the same bytes, so two slots on the new build can never outvote the old one.
@@ -231,17 +231,7 @@ A TCP source at 1,000 and 10,000 records per second into 100 cycles per second, 
 
 A TCP output peer that never reads. Version 0.2.0 hung once the socket buffers filled: no cycles, and its 30-second run cap never ran; it was killed at 60 seconds. Version 0.3.0 ended at 7.7 seconds with `sink-error tcp: timeout` and exit 1, after 70,428 outputs; the write of cycle 70,429 ran out of time, and the checkpoint was kept.
 
-## 12. The second processor (later)
-
-Version 1 runs on one board. The design keeps the path open: a replica slot may point at a remote replica host over a serial or Ethernet link, the request and response records are the same bytes, and the reply timeout covers the link. In the code every slot talks through one interface with one implementation today, a local process over its standard input and output. With one replica on a second board, a failure of the first processor leaves a replica that can carry the task until the next visit. The supervisor itself is then the single point of failure, and the step after that is two supervisors with a lease. None of this is built; the record format and the configuration are designed so that it can be.
-
-## 13. The first deployment: EMSO W1M3A
-
-The pilot in the EMSO ERIC physical access programme (proposal due October 31, 2026; kick-off March 2027; twelve weeks in the water May to August 2027) deploys one Mru Field node on the W1M3A spar buoy off Genoa, operated by CNR. Node: one industrial Linux board in a DIN-rail case, under 0.25 A at 24 V, on one relay-switched channel that CNR can cut at any time, with an optional one-line heartbeat into the buoy's control system.
-
-What the pilot runs: the supervisor with the self-contained demo task (`field-demo-task`, the flown demo's payload) and the stored fault schedule in `tasks/pilot/faults.txt`, in matched periods under `policy = "shrink"` and `policy = "tmr"`, plus the real power cuts the buoy applies on its own schedule and when the battery runs low. That proves the supervisor survives the environment and the resets, and gives real failure data from a real system. It does not yet run CNR's own acquisition under the supervisor; that is the step after the pilot, and the task interface above is designed so that it can be done without changing the supervisor.
-
-## 14. Acceptance
+## 12. Acceptance
 
 Before any deployment, on the bench:
 
@@ -249,17 +239,9 @@ Before any deployment, on the bench:
 2. The operator's task passes the determinism test: the same request twice gives the same response, across 10,000 requests. **Done:** `field check-task`, run on the demo task in the checks.
 3. A fault schedule with a hung replica, a stuck replica and a corrupted output, every event on its cycle, zero wrong outputs delivered where the rule says none. **Done:** `tests/faults.rs` and the scenario checks.
 4. Ten power cuts at random cycles; every resume continues the counts and keeps every retired slot retired; no event in the log twice. **Done:** `scripts/power-cut.sh`, with SIGKILL as the cut; a real power cut on a board is not done.
-5. Seven days unattended on the bench twin with the real cycle period and the real sources, footprint within limits for the whole run. **Not done:** `scripts/soak.sh` starts the run; the bench twin does not exist yet.
+5. Seven days unattended on the bench twin with the real cycle period and the real sources, footprint within limits for the whole run. **Open:** `scripts/soak.sh` runs it.
 6. Staged updates (section 10): a good build reaches every slot; every kind of bad build (wrong, hung, crashed, wrong on some inputs, failing its known-answer test) is rejected in each trial, with every slot back on the old build and no wrong output delivered; a lost old replica pauses the update; a power cut during a trial resumes it. **Done:** `tests/staged.rs`, scenario checks 24 to 26, and `scripts/staged.sh`.
 7. Floods (section 11): a build that sends to a network sends nothing under `task_network = "deny"` on Linux, with every output still right; `input_backlog = "newest"` skips what queued up and logs it once; a serial line with no end does not grow memory; a peer that stops reading ends the write at its deadline. **Done:** `tests/flood.rs`, the unit tests in `src/source.rs` and `src/sink.rs`, and `scripts/flood.py`.
-
-## 15. Open questions
-
-- The state record's maximum size: `state_max`, 64 KiB by default, and the state is in the checkpoint. Larger state, or state in a separate file, is open.
-- Whether restarting retired replicas should be on by default after the pilot. Still off; the pilot configuration turns it on, since its schedule retires all three replicas.
-- The heartbeat format CNR prefers. The line above is the proposal; the field order is stable.
-- Updates meant to change outputs. A staged update requires the new build to agree with the old. A build that changes outputs on purpose needs a different check (for example, the new build in a slot whose output is never delivered, judged on liveness and its own known-answer test). Planned, not designed.
-- How a task that needs the time of day gets it: as part of the input record, acquired once, is the proposed answer. A `cmd:` source can prepend it.
 
 ## Sources
 
@@ -267,4 +249,3 @@ Before any deployment, on the bench:
 - The decision rule and its proofs: [the `quorum` crate](https://github.com/mruspace/flight/tree/main/quorum), tag v0.9.0.
 - Known-answer coverage: the flight repository README, "The honest cost", and `bench/results/2026-10-11-darwin-arm64-kat.json`.
 - The code: `src/` in this repository; the cycle is `src/supervisor.rs`.
-- The EMSO proposal and the W1M3A node sheet (private, finance repository).
