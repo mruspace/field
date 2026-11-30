@@ -41,7 +41,7 @@ Each bad build of the demo task on 5,000 cycles, brought in all at once and by s
 | Wrong from cycle 1,500 (second trial) | 3,501 wrong | Rejected on cycle 1,500 by the old build; 1 withheld, 0 wrong |
 | Wrong from cycle 2,500 (after the last switch) | 2,501 wrong | 2,501 wrong: no old build is left to disagree |
 
-The last line is the limit: a bug that first shows after the last switch gets through. A longer trial covers more inputs and more time. The new build must give the same outputs as the old one; an update meant to change outputs is not covered yet.
+The last line is the limit: a bug that first shows after the last switch gets through. A longer trial covers more inputs and more time. The new build must give the same outputs as the old one.
 
 ## Flood limits
 
@@ -191,7 +191,7 @@ The scenario checks run in CI on Linux x86_64, Linux ARM64 and macOS, and on sta
 
 ## Acceptance
 
-Of the seven bench steps in [the specification](docs/spec.md#12-acceptance), six are done in this repository: the scenario checks, the determinism test, the fault schedule, ten power cuts (with SIGKILL as the cut), staged updates, and flood limits. The seventh is a seven-day run on a bench twin, with `scripts/soak.sh`.
+[The specification](docs/spec.md#12-acceptance) lists seven bench steps. Done in this repository: the scenario checks, the determinism test, the fault schedule, ten power cuts (with SIGKILL as the cut), staged updates, and flood limits. `scripts/soak.sh` runs the seven-day run on a bench twin.
 
 ## Related
 

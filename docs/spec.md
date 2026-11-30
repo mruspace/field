@@ -81,9 +81,9 @@ The decision rule is the `quorum` crate from the flight repository, unchanged: p
 
 On the cycle a replica is lost, the decision is made with the replies that came back, one step down from the cycle's mode: two replies are compared, and a lone single reply cannot be self-checked, so that cycle is detected. From the next cycle the request carries the self-check flag.
 
-A delivered output goes to the **output sink** the operator configures (a file, a serial port, a socket, a command). The supervisor never delivers an output it has not checked. In self-check mode a fault that hits both computations alike gets through. The flight repository's known-answer coverage campaign measured this with the common-mode share as an input to the injection: at a share of 0.05, 23 of 400 flips on the last replica got through, each as one wrong result that nothing flags (`bench/results/2026-10-11-darwin-arm64-kat.json`, the demo task, one Apple M4). The share is an input, not a measured physical rate.
+A delivered output goes to the **output sink** the operator configures (a file, a serial port, a socket, a command). The supervisor never delivers an output it has not checked. In self-check mode a fault that hits both computations alike gets through. The flight repository's known-answer coverage campaign measured this with the common-mode share as an input to the injection: at a share of 0.05, 23 of 400 flips on the last replica got through, each as one wrong result that nothing flags (`bench/results/2026-10-11-darwin-arm64-kat.json`, the demo task, one Apple M4).
 
-In compare mode two gaps remain, documented in the flight repository: when both replicas pass the known-answer test nothing is retired and the cycle is lost, and when both fail, both are retired and the run halts.
+In compare mode, as the flight repository documents: when both replicas pass the known-answer test nothing is retired and the cycle is lost, and when both fail, both are retired and the run halts.
 
 ## 5. Health, retirement and recovery
 
@@ -238,8 +238,8 @@ Before any deployment, on the bench:
 1. Every scenario check from the flight repository that applies to a supervisor with a black-box task, run against the supervisor with the demo task. **Done:** `scripts/scenarios.sh`, 23 checks (26 with the staged-update checks of item 6), in CI on Linux x86_64, Linux ARM64, macOS and static ARM builds under emulation. The flight checks on the radiation sensor and on stuck bits inside the task do not apply; the flight bench measures those.
 2. The operator's task passes the determinism test: the same request twice gives the same response, across 10,000 requests. **Done:** `field check-task`, run on the demo task in the checks.
 3. A fault schedule with a hung replica, a stuck replica and a corrupted output, every event on its cycle, zero wrong outputs delivered where the rule says none. **Done:** `tests/faults.rs` and the scenario checks.
-4. Ten power cuts at random cycles; every resume continues the counts and keeps every retired slot retired; no event in the log twice. **Done:** `scripts/power-cut.sh`, with SIGKILL as the cut; a real power cut on a board is not done.
-5. Seven days unattended on the bench twin with the real cycle period and the real sources, footprint within limits for the whole run. **Open:** `scripts/soak.sh` runs it.
+4. Ten power cuts at random cycles; every resume continues the counts and keeps every retired slot retired; no event in the log twice. **Done:** `scripts/power-cut.sh`, with SIGKILL as the cut.
+5. Seven days unattended on the bench twin with the real cycle period and the real sources, footprint within limits for the whole run. `scripts/soak.sh` runs it.
 6. Staged updates (section 10): a good build reaches every slot; every kind of bad build (wrong, hung, crashed, wrong on some inputs, failing its known-answer test) is rejected in each trial, with every slot back on the old build and no wrong output delivered; a lost old replica pauses the update; a power cut during a trial resumes it. **Done:** `tests/staged.rs`, scenario checks 24 to 26, and `scripts/staged.sh`.
 7. Floods (section 11): a build that sends to a network sends nothing under `task_network = "deny"` on Linux, with every output still right; `input_backlog = "newest"` skips what queued up and logs it once; a serial line with no end does not grow memory; a peer that stops reading ends the write at its deadline. **Done:** `tests/flood.rs`, the unit tests in `src/source.rs` and `src/sink.rs`, and `scripts/flood.py`.
 

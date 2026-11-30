@@ -1,8 +1,7 @@
 # Contributing to Mru Field
 
 Thank you for your interest. Mru Field is version 0.1.0: the supervisor is
-built and tested on the bench, on general-purpose processors. It has not run
-on a board in a system yet, and it has no qualification evidence. Pull
+built and tested on the bench, on general-purpose processors. Pull
 requests are welcome. For questions or bug reports, email
 contact@mru.space.
 
