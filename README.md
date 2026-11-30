@@ -11,7 +11,7 @@
 
 Software for hard-to-reach systems on Earth: ocean observatories, buoys and moorings, offshore and remote sites, polar and seismic stations, anything that runs for months between visits. The supervisor runs an operator's task as three replicas on the system's own processor, feeds every replica the same input, delivers only outputs it has checked, retires replicas that fail, keeps going on the ones left, and resumes after a reset or a power cut. Part of [Mru](https://mru.space).
 
-**Status (November 16, 2026): version 0.3.0, built and tested on the bench.** Version 0.3.0 adds [flood limits](#flood-limits); version 0.2.0 added [staged updates](#staged-updates). The supervisor implements the [specification](docs/spec.md). It runs on general-purpose processors (Linux x86_64 and ARM64, macOS, and static ARM builds under emulation in CI). It has not run on a board in a system yet, and it has no qualification evidence. The decision rule is the `quorum` crate from [mruspace/flight](https://github.com/mruspace/flight), unchanged, the same code that ran on ESA's OPS-SAT PRETTY satellite on October 18, 22 and 28, 2026. The first deployment, an EMSO ERIC ocean test, is proposed for 2027.
+**Status: version 0.4.0.** The decision rule is the `quorum` crate from [mruspace/flight](https://github.com/mruspace/flight) v0.9.0, unchanged. Its decision code is the code that flew four times on ESA's OPS-SAT PRETTY satellite, on October 18, 22 and 28 and November 20, 2026, the same in all four runs. The supervisor implements the [specification](docs/spec.md), with [staged updates](#staged-updates) and [flood limits](#flood-limits). It runs on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS. The first deployment, an EMSO ERIC ocean test, is proposed for 2027.
 
 ## What it does that a service manager does not
 
@@ -156,9 +156,9 @@ That run is in the same results directory. The checkpoint was every 20 cycles an
 | Task network | `deny`: a task process can open only AF_UNIX sockets (a seccomp filter set before the task starts) | Linux on x86_64, ARM64 and 32-bit ARM |
 | Writes out | 5 s for each write to a serial port or a TCP peer, outputs and heartbeat | all |
 | Clean stop | SIGTERM: finish the cycle, checkpoint, summary, exit 0, within 200 ms of any wait | all |
-| Replicas, strikes, window | 3, 3, 200: constants of quorum 0.4.0; the configuration refuses other values | version 0.3.0 |
+| Replicas, strikes, window | 3, 3, 200: constants of quorum 0.9.0; the configuration refuses other values | version 0.4.0 |
 
-Known limits, stated next to the claims: three replicas on one processor catch faults in the replicas, not a failure of the processor (a second processor over a link is planned, [section 12](docs/spec.md#12-the-second-processor-later)). A staged update catches a bad build only while the old build is still running in a slot, and only by its outputs: a build that floods a network with every output right passes it, and the network lock is what stops that build. Field does not run a network and cannot stop a flood on one. On the last replica, a fault that hits both computations alike gets through; only the periodic known-answer test catches a stuck output, after up to `kat_every` cycles. In compare mode, two replicas that disagree and both pass the test lose that cycle, and two that both fail halt the run. Nothing here is qualification evidence.
+Design limits: three replicas on one processor catch faults in the replicas; a failure of the processor needs a second processor over a link, which is planned ([section 12](docs/spec.md#12-the-second-processor-later)). A staged update catches a bad build only while the old build is still running in a slot, and only by its outputs: a build that floods a network with every output right passes it, and the network lock is what stops that build. Field does not run a network and cannot stop a flood on one. On the last replica, a fault that hits both computations alike gets through; only the periodic known-answer test catches a stuck output, after up to `kat_every` cycles. In compare mode, two replicas that disagree and both pass the test lose that cycle, and two that both fail halt the run.
 
 ## Layout
 
@@ -174,7 +174,7 @@ Known limits, stated next to the claims: three replicas on one processor catch f
 | [tasks/demo](tasks/demo) | The demo task, its known-answer records and a bench configuration |
 | [tasks/pilot/faults.txt](tasks/pilot/faults.txt) | The pilot's fault schedule, with its expected course |
 | [tests](tests), [scripts](scripts) | Integration tests; the scenario checks, the power-cut check, the staged and flood benches, the long bench run |
-| [docs/spec.md](docs/spec.md) | The specification, version 0.4, with what version 0.3.0 does |
+| [docs/spec.md](docs/spec.md) | The specification, version 0.5, with what version 0.4.0 does |
 | [docs/results](docs/results) | The runs the numbers in this file come from |
 
 ## Tests
@@ -195,7 +195,7 @@ Of the seven bench steps in [the specification](docs/spec.md#14-acceptance), six
 
 ## Related
 
-- [mruspace/flight](https://github.com/mruspace/flight): Mru Flight, the same core for spacecraft, with the demo and its results in orbit
+- [mruspace/flight](https://github.com/mruspace/flight): Mru Flight, the same core for spacecraft, as F´ components and a cFS application, with its four runs in orbit
 - [docs.mru.space](https://docs.mru.space): the shrinking quorum, what is proved and what is tested
 - [mruspace/dusk](https://github.com/mruspace/dusk): the reliability simulator
 
