@@ -9,7 +9,7 @@
 
 # Mru Field
 
-Software for hard-to-reach systems on Earth: ocean observatories, buoys and moorings, offshore and remote sites, polar and seismic stations, anything that runs for months between visits. The supervisor runs an operator's task as three replicas on the system's own processor, feeds every replica the same input, delivers only outputs it has checked, retires replicas that fail, keeps going on the ones left, and resumes after a reset or a power cut. Part of [Mru](https://mru.space).
+Software for hard-to-reach systems on Earth: ocean observatories, buoys and moorings, offshore and remote sites, polar, glacier and seismic stations, anything that runs for months between visits. The supervisor runs an operator's task as three replicas on the system's own processor, feeds every replica the same input, delivers only outputs it has checked, retires replicas that fail, keeps going on the ones left, and resumes after a reset or a power cut. Part of [Mru](https://mru.space).
 
 **Status: version 0.4.0.** The decision rule is the `quorum` crate from [mruspace/flight](https://github.com/mruspace/flight) v0.9.0, unchanged. Its decision code is the code that flew four times on ESA's OPS-SAT PRETTY satellite, on October 18, 22 and 28 and November 20, 2026, the same in all four runs. The supervisor implements the [specification](docs/spec.md), with [staged updates](#staged-updates) and [flood limits](#flood-limits). It runs on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS.
 
