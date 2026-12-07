@@ -19,7 +19,7 @@ keywords:
   - Rust
 references:
   - type: software
-    title: "Mru Flight: Onboard Software That Keeps a Spacecraft Working as Its Computers Fail"
+    title: "Mru Flight: Onboard Software That Keeps a Spacecraft Working as Its Processors Fail"
     authors:
       - family-names: Binns
         given-names: Will
