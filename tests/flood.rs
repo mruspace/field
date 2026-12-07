@@ -105,20 +105,24 @@ fn input_backlog_newest_skips_what_queued_up_and_logs_it_once() {
     assert_eq!(field_of(&line2, "wrong"), "0", "{stdout}");
     let input = stdout.lines().find(|l| l.starts_with("input:")).unwrap_or("").to_string();
     assert_eq!(field_of(&input, "backlog"), "newest", "{stdout}");
-    // cycle 1 takes record 0 and skips the burst behind it (plus any
-    // trickle record that arrived before a slow start-up ended); the
+    // cycle 1 takes record 0 and skips what of the burst is behind it (plus
+    // any trickle record that arrived before a slow start-up ended); the
     // backlog is logged once when it begins and once when it clears
     let skipped: u64 = field_of(&input, "skipped").parse().unwrap();
     let ev = r.events();
     let source: Vec<&String> = ev.iter().filter(|l| l.contains(",source,")).collect();
     assert!(source.len() >= 2, "{ev:?}");
     assert_eq!(source[0], "1,source,backlog", "{ev:?}");
-    let first: u64 = source[1]
+    let (cleared, first): (u64, u64) = source[1]
         .split_once(",source,caught-up skipped=")
-        .and_then(|(_, rest)| rest.strip_suffix(" from=1"))
-        .and_then(|n| n.parse().ok())
+        .and_then(|(c, rest)| Some((c.parse().ok()?, rest.strip_suffix(" from=1")?.parse().ok()?)))
         .unwrap_or_else(|| panic!("{ev:?}"));
-    assert!((1999..2040).contains(&first), "{ev:?}");
+    // a slow runner can get the burst in parts, so the backlog can last more
+    // than one cycle; each of its cycles takes one record and skips the rest,
+    // so taken plus skipped covers the whole burst (2,000 records) and at
+    // most the 40 trickle records after it
+    assert!((2..=5).contains(&cleared), "{ev:?}");
+    assert!((2000..=2040).contains(&(first + cleared - 1)), "{ev:?}");
     // a slow runner can still bunch two trickle records into one cycle,
     // which is a short backlog of its own, counted in the same total
     assert!(skipped >= first, "{stdout}");
