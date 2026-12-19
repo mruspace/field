@@ -8,9 +8,11 @@ by email.
 
 ## Scope
 
-Mru Field has no qualification evidence. Version 0.1.0 has run on the bench
-only, on general-purpose processors. Do not use it to control anything that
-can cause harm.
+Mru Field runs on Linux on x86_64, ARM64 and 32-bit ARM, and on macOS. Its
+decision rule is the `quorum` crate from mruspace/flight, the code that flew
+four times on ESA's OPS-SAT PRETTY, from October 18 to November 20, 2026. An
+operator qualifies Mru Field with its own hardware before it controls
+anything that can cause harm.
 
 In scope:
 
@@ -22,6 +24,8 @@ In scope:
 - A way for a task process to escape the limits the supervisor sets on it,
   or to outlive the supervisor.
 - A resume that repeats an event in the log or forgets a retired replica.
+- A way for a new build to stay in a slot after its first fault during a
+  staged update.
 
 Out of scope: faults inside the operator's task that keep its output
 deterministic and wrong on every replica alike. The supervisor compares
