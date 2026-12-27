@@ -201,7 +201,7 @@ Measured on the bench (`scripts/staged.sh`, `docs/results/2026-11-14-darwin-arm6
 
 ## 11. Floods
 
-A flood is traffic that comes in faster than a system can take it, or goes out faster than a network can carry it. Field runs on one processor and does not run a network, so it cannot stop a flood on one. Version 0.3.0 makes sure a Field node does not start one, whatever build of the task it runs, and keeps working when its own source is flooded or its own sink is jammed.
+A flood is traffic that comes in faster than a system can take it, or goes out faster than a network can carry it. Field runs on one processor and does not run a network, so it cannot stop a flood on one. Version 0.3.0 makes sure a Field node does not start one, whatever build of the task it runs, and keeps working when its own source is flooded. When its own TCP or serial sink is jammed, the write ends after 5 seconds and the run stops with exit 1 and its checkpoint kept, so the service manager can start it again.
 
 **What a node sends.** The supervisor delivers at most one output per cycle, so at most one every `period_ms`, and one heartbeat line every `heartbeat_every_s`. It never listens for connections: a `tcp:` source, sink or heartbeat connects out. Only the supervisor talks to the outside. The task talks to the supervisor over its standard input and output (section 3).
 
