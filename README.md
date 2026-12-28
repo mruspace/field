@@ -45,7 +45,7 @@ The last line is the limit: a bug that first shows after the last switch gets th
 
 ## Flood limits
 
-Field does not run a network and cannot stop a flood on one. Version 0.3.0 makes sure a Field node does not start one, whatever build of the task it runs, and keeps working when its own source is flooded or its own sink is jammed ([section 11](docs/spec.md#11-floods)):
+Field does not run a network and cannot stop a flood on one. Version 0.3.0 makes sure a Field node does not start one, whatever build of the task it runs, and keeps working when its own source is flooded. When its own TCP or serial sink is jammed, the write ends after 5 seconds and the run stops with exit 1 and its checkpoint kept ([section 11](docs/spec.md#11-floods)):
 
 - **The task network lock.** With `task_network = "deny"`, the default, each task process gets a seccomp filter before it starts: it can open AF_UNIX sockets and nothing else. Linux on x86_64, ARM64 and 32-bit ARM.
 - **Input backlog.** With `input_backlog = "newest"`, a source that sends faster than the cycle does not make the input grow old: the supervisor keeps the newest complete record, skips the rest, and logs the backlog once when it begins and once when it ends. The default, `queue`, takes every record in order.
